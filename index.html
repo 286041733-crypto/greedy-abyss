@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>贪婪深渊 — 地牢探索</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 左上角紧凑状态条 -->
+    <div id="hud-top-left">
+      <div class="stat-row">
+        <span class="stat-icon">❤️</span>
+        <div class="bar-frame">
+          <div id="hud-hp-fill" class="bar-fill hp" style="width:100%"></div>
+          <span id="hud-hp-text" class="bar-label">120/120</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-icon">💧</span>
+        <div class="bar-frame">
+          <div id="hud-mp-fill" class="bar-fill mp" style="width:100%"></div>
+          <span id="hud-mp-text" class="bar-label">50/50</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-icon">🔺</span>
+        <div class="bar-frame">
+          <div id="hud-exp-fill" class="bar-fill exp" style="width:0%"></div>
+          <span id="hud-lv-text" class="bar-label">Lv.1</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-icon">🪙</span>
+        <div id="hud-gold-text" class="gold-frame">100</div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-icon">👁️</span>
+        <div class="bar-frame">
+          <div id="hud-greed-fill" class="bar-fill greed" style="width:0%"></div>
+          <span id="hud-greed-text" class="bar-label">贪婪 0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 左上侧拾取/奇遇羊皮纸弹窗 -->
+    <div id="loot-toast" class="hidden" data-rarity="gold">
+      <div id="toast-stars">★ 1</div>
+      <div id="toast-icon">📜</div>
+      <div id="toast-title">逃脱卷轴</div>
+      <div id="toast-sub">非战斗时使用，活着带走宝藏</div>
+    </div>
+
+    <!-- 右上角羊皮纸小地图 -->
+    <div id="hud-top-right">
+      <div class="minimap-frame">
+        <canvas id="minimap-canvas" width="135" height="135"></canvas>
+      </div>
+      <div id="hud-floor-label">第 1 层</div>
+    </div>
+
+    <!-- 左下角探索日志 -->
+    <div id="hud-log"></div>
+
+    <!-- 底部羊皮纸快捷栏 -->
+    <div id="hud-bottom">
+      <button id="btn-hp-pot" class="quick-btn" title="快捷键 1">
+        <span class="q-badge" id="q-hp-count">3</span>
+        <span class="q-icon">🧪</span>
+        <span>红药 [1]</span>
+      </button>
+      <button id="btn-mp-pot" class="quick-btn" title="快捷键 2">
+        <span class="q-badge" id="q-mp-count">1</span>
+        <span class="q-icon">🧴</span>
+        <span>蓝药 [2]</span>
+      </button>
+      <button id="btn-scroll" class="quick-btn" title="快捷键 3">
+        <span class="q-badge" id="q-scroll-count">1</span>
+        <span class="q-icon">📜</span>
+        <span>逃脱 [3]</span>
+      </button>
+      <div class="quick-divider"></div>
+      <div class="quick-btn" style="cursor:default; opacity:0.9;">
+        <span class="q-badge" id="q-bag-count">0/20</span>
+        <span class="q-icon">🎒</span>
+        <span>行囊</span>
+      </div>
+      <button id="btn-next-floor" class="quick-btn" title="测试切层">
+        <span class="q-icon">⬇️</span>
+        <span>下层</span>
+      </button>
+      <button id="btn-regen" class="quick-btn" title="重新随机生成本层">
+        <span class="q-icon">🎲</span>
+        <span>重随</span>
+      </button>
+      <div class="controls-tip">WASD / 方向键<br/>或点击地砖寻路</div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

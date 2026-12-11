@@ -1,0 +1,311 @@
+/* 《贪婪深渊》哥特羊皮纸与黑墨描边 UI 样式 */
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #09070b;
+  color: #f0e4cc;
+  font-family: "Microsoft YaHei", "PingFang SC", Georgia, serif;
+}
+
+#game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* ===== 左上角《贪婪洞窟》同款紧凑状态条 ===== */
+#hud-top-left {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 14px;
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.bar-frame {
+  position: relative;
+  flex: 1;
+  height: 20px;
+  background: rgba(16, 12, 16, 0.86);
+  border: 2px solid #2b211b;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8), 0 2px 4px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.2s ease-out;
+}
+
+.bar-fill.hp { background: linear-gradient(180deg, #b8333a, #7d1d24); }
+.bar-fill.mp { background: linear-gradient(180deg, #2b7ea3, #1a4f6b); }
+.bar-fill.exp { background: linear-gradient(180deg, #b58d3e, #785a20); }
+.bar-fill.greed { background: linear-gradient(180deg, #d97a16, #8f2114); }
+
+.bar-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f6ebd5;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  letter-spacing: 0.4px;
+}
+
+.gold-frame {
+  flex: 1;
+  height: 20px;
+  background: rgba(16, 12, 16, 0.82);
+  border: 2px solid #3c2e20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd966;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* ===== 左上侧深褐拾取弹窗（还原参考图逃脱卷轴卡片！） ===== */
+#loot-toast {
+  position: absolute;
+  top: 132px;
+  left: 10px;
+  width: 196px;
+  padding: 12px 10px;
+  background: linear-gradient(180deg, rgba(64, 52, 39, 0.94), rgba(43, 34, 26, 0.96));
+  border: 2px solid #1b140f;
+  box-shadow: inset 0 0 0 1px rgba(214, 184, 125, 0.28), 0 6px 18px rgba(0, 0, 0, 0.72);
+  text-align: center;
+  z-index: 25;
+  pointer-events: none;
+  animation: toastPop 0.22s ease-out;
+}
+
+#loot-toast.hidden {
+  display: none;
+}
+
+@keyframes toastPop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#toast-stars {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd75c;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 2px #000;
+}
+
+#toast-icon {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  background: radial-gradient(circle, rgba(255, 224, 125, 0.35), rgba(32, 24, 18, 0.9));
+  border: 2px solid #d9a738;
+  border-radius: 6px;
+  box-shadow: 0 0 14px rgba(255, 200, 60, 0.45);
+}
+
+#loot-toast[data-rarity="blue"] #toast-icon {
+  border-color: #4da6ff;
+  box-shadow: 0 0 12px rgba(77, 166, 255, 0.4);
+}
+#loot-toast[data-rarity="legendary"] #toast-icon {
+  border-color: #ff6a00;
+  box-shadow: 0 0 16px rgba(255, 106, 0, 0.55);
+}
+
+#toast-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8eed9;
+  text-shadow: 0 1px 2px #000;
+}
+
+#toast-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #d6c5a3;
+}
+
+/* ===== 右上角羊皮纸小地图 ===== */
+#hud-top-right {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.minimap-frame {
+  padding: 4px;
+  background: #8a7554;
+  border: 3px solid #1e1611;
+  box-shadow: inset 0 0 0 1px #cbb58c, 0 4px 12px rgba(0, 0, 0, 0.72);
+}
+
+#minimap-canvas {
+  display: block;
+  width: 135px;
+  height: 135px;
+  image-rendering: pixelated;
+}
+
+#hud-floor-label {
+  margin-top: 5px;
+  padding: 2px 12px;
+  background: rgba(24, 18, 15, 0.85);
+  border: 1.5px solid #594630;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e9d7b5;
+  letter-spacing: 1px;
+}
+
+/* ===== 左下角事件日志 ===== */
+#hud-log {
+  position: absolute;
+  left: 12px;
+  bottom: 76px;
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.log-line {
+  padding: 3px 8px;
+  background: rgba(15, 11, 14, 0.74);
+  border-left: 3px solid #756149;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #dfd2b7;
+  text-shadow: 0 1px 2px #000;
+}
+.log-line.tone-gold { border-left-color: #ffd700; color: #ffe58f; }
+.log-line.tone-good { border-left-color: #6ee07a; color: #c7f7cc; }
+.log-line.tone-warn { border-left-color: #ffa940; color: #ffd49c; }
+.log-line.tone-danger { border-left-color: #ff4d4f; color: #ffb3b3; }
+
+/* ===== 底部哥特羊皮纸快捷操作栏 ===== */
+#hud-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: linear-gradient(180deg, #b8a47e, #98835e);
+  border: 3px solid #1c140f;
+  box-shadow: inset 0 0 0 1px #dfd0b0, 0 6px 20px rgba(0, 0, 0, 0.78);
+  z-index: 25;
+}
+
+.quick-btn {
+  position: relative;
+  min-width: 58px;
+  height: 44px;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #4b3d2f, #2f251d);
+  border: 2px solid #18110d;
+  color: #f2e4c9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(226, 200, 148, 0.25);
+  transition: transform 0.1s, filter 0.12s;
+}
+
+.quick-btn:hover {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+
+.quick-btn:active {
+  transform: translateY(1px);
+}
+
+.quick-btn .q-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.quick-btn .q-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 10px;
+  color: #ffd86b;
+  text-shadow: 0 1px 2px #000;
+}
+
+.quick-divider {
+  width: 2px;
+  height: 30px;
+  background: rgba(28, 20, 15, 0.45);
+}
+
+.controls-tip {
+  font-size: 11px;
+  color: #241912;
+  font-weight: 700;
+  line-height: 1.3;
+  padding: 0 4px;
+  white-space: nowrap;
+}

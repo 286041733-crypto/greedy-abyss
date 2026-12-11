@@ -1,0 +1,119 @@
+{
+  "version": "1.0",
+  "meta": {
+    "description": "《贪婪深渊》图集裁切配置。将 tileset.png / entities.png / icons.png 放入 assets/ 目录即可自动从矢量降级模式切换为真实贴图。",
+    "tileSize": 64
+  },
+  "sheets": {
+    "tileset": {
+      "src": "assets/tileset.png",
+      "cols": 4,
+      "rows": 4,
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "frames": {
+        "floor_a": { "col": 0, "row": 0 },
+        "floor_b": { "col": 1, "row": 0 },
+        "wall": { "col": 2, "row": 0 },
+        "stairs": { "col": 3, "row": 0 },
+        "chest_closed": { "col": 0, "row": 1 },
+        "chest_open": { "col": 1, "row": 1 },
+        "gold_chest_closed": { "col": 2, "row": 1 },
+        "gold_chest_open": { "col": 3, "row": 1 },
+        "alchemy_ready": { "col": 0, "row": 2 },
+        "alchemy_used": { "col": 1, "row": 2 },
+        "pot": { "col": 2, "row": 2 },
+        "trap": { "col": 3, "row": 2 },
+        "secret_wall": { "col": 0, "row": 3 },
+        "pot_broken": { "col": 1, "row": 3 },
+        "trap_triggered": { "col": 2, "row": 3 },
+        "floor_secret": { "col": 3, "row": 3 }
+      }
+    },
+    "hero": {
+      "src": "assets/hero_sheet.png",
+      "cols": 4,
+      "rows": 1,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "frames": ["idle", "walk", "attack", "hit"]
+    },
+    "monsters": {
+      "src": "assets/monsters_sheet.png",
+      "cols": 3,
+      "rows": 2,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "frames": {
+        "slime": { "col": 0, "row": 0 },
+        "bat": { "col": 1, "row": 0 },
+        "skeleton": { "col": 2, "row": 0 },
+        "spider": { "col": 0, "row": 1 },
+        "reaper": { "col": 1, "row": 1 },
+        "boss_warden": { "col": 2, "row": 1 }
+      }
+    },
+    "entities": {
+      "src": "assets/entities.png",
+      "cols": 4,
+      "rows": 7,
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "animations": ["idle1", "idle2", "attack", "hit"],
+      "rowsMap": {
+        "player": 0,
+        "slime": 1,
+        "bat": 2,
+        "skeleton": 3,
+        "spider": 4,
+        "reaper": 5,
+        "boss_warden": 6
+      }
+    },
+    "icons": {
+      "src": "assets/icons.png",
+      "cols": 6,
+      "rows": 6,
+      "cellWidth": 128,
+      "cellHeight": 128,
+      "items": {
+        "0": "rusty_sword",
+        "1": "steel_scimitar",
+        "2": "bone_axe",
+        "3": "gilded_greatsword",
+        "4": "ember_blade",
+        "5": "spellbreaker",
+        "6": "leather_hood",
+        "7": "iron_helm",
+        "8": "skull_helm",
+        "9": "crescent_gold_helm",
+        "10": "thorn_crown",
+        "11": "abyss_demon_helm",
+        "12": "leather_vest",
+        "13": "chain_mail",
+        "14": "knight_plate",
+        "15": "sun_gold_cuirass",
+        "16": "dragon_scale_armor",
+        "17": "abyss_crimson_plate",
+        "18": "cloth_boots",
+        "19": "iron_boots",
+        "20": "shadow_boots",
+        "21": "gold_greaves",
+        "22": "winged_boots",
+        "23": "abyss_flame_boots",
+        "24": "copper_ring",
+        "25": "sapphire_pendant",
+        "26": "skull_amulet",
+        "27": "greed_ring",
+        "28": "eye_chalice",
+        "29": "abyss_heart",
+        "30": "hp_potion_small",
+        "31": "hp_potion_large",
+        "32": "mp_potion",
+        "33": "escape_scroll",
+        "34": "gold_pile",
+        "35": "arcane_key"
+      }
+    }
+  }
+}
