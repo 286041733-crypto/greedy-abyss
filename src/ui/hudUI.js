@@ -1,4 +1,5 @@
 import { FOG, TILE, keyOf } from '../engine/dungeonGen.js';
+import { iconBgStyle } from './inventoryUI.js';
 
 export class HudUI {
   constructor(callbacks = {}) {
@@ -32,8 +33,7 @@ export class HudUI {
     document.getElementById('btn-hp-pot')?.addEventListener('click', () => this.cb.onUseHpPotion?.());
     document.getElementById('btn-mp-pot')?.addEventListener('click', () => this.cb.onUseMpPotion?.());
     document.getElementById('btn-scroll')?.addEventListener('click', () => this.cb.onUseScroll?.());
-    document.getElementById('btn-regen')?.addEventListener('click', () => this.cb.onRegenFloor?.());
-    document.getElementById('btn-next-floor')?.addEventListener('click', () => this.cb.onNextFloor?.());
+    document.getElementById('btn-open-bag')?.addEventListener('click', () => this.cb.onOpenBag?.());
   }
 
   update(state, time) {
@@ -48,11 +48,11 @@ export class HudUI {
     this.els.mpText.textContent = `${Math.ceil(p.mp)}/${p.maxMp}`;
     this.els.expFill.style.width = `${expPct}%`;
     this.els.lvText.textContent = `Lv.${p.level}`;
-    this.els.goldText.textContent = `${p.gold + p.runGold}`;
+    this.els.goldText.textContent = `${p.runGold} (+${p.gold}镇)`;
 
     this.els.greedFill.style.width = `${p.greed}%`;
     this.els.greedText.textContent = `贪婪 ${p.greed}%`;
-    this.els.floorLabel.textContent = `第 ${state.floor} 层`;
+    this.els.floorLabel.textContent = state.floor === 10 ? '第 10 层 · BOSS' : `第 ${state.floor} 层`;
 
     this.els.hpPotCount.textContent = p.consumables.hpPotion;
     this.els.mpPotCount.textContent = p.consumables.mpPotion;
@@ -75,19 +75,10 @@ export class HudUI {
     this.els.toastTitle.textContent = toast.title;
     this.els.toastSub.textContent = toast.subtitle || '';
 
-    const iconMap = {
-      scroll: '📜',
-      gold_chest: '🧰',
-      chest: '📦',
-      alchemy: '⚗️',
-      secret: '💎',
-      potion: '🧪',
-      sword: '⚔️'
-    };
-    this.els.toastIcon.textContent = iconMap[toast.icon] || '✦';
+    const idx = typeof toast.iconIndex === 'number' ? toast.iconIndex : 33;
+    this.els.toastIcon.innerHTML = `<div class="item-sprite-icon" style="${iconBgStyle(idx, 42)};width:42px;height:42px;"></div>`;
   }
 
-  // 右上角《贪婪洞窟》同款做旧羊皮纸小地图
   _renderMinimap(state, time) {
     const d = state.dungeon;
     if (!d) return;
@@ -97,7 +88,6 @@ export class HudUI {
     const h = canvas.height;
     const cell = w / d.size;
 
-    // 暗沉羊皮纸底色
     ctx.fillStyle = '#3d3124';
     ctx.fillRect(0, 0, w, h);
 
@@ -136,16 +126,14 @@ export class HudUI {
       }
     }
 
-    // 小地图红点怪物（仅可见或已探知格）
     for (const m of d.monsters) {
       if (d.fog[m.y][m.x] !== FOG.VISIBLE) continue;
       ctx.fillStyle = m.isBoss ? '#ff3b30' : '#d93838';
       ctx.beginPath();
-      ctx.arc((m.x + 0.5) * cell, (m.y + 0.5) * cell, m.isBoss ? 3.5 : 2.5, 0, Math.PI * 2);
+      ctx.arc((m.x + 0.5) * cell, (m.y + 0.5) * cell, m.isBoss ? 3.8 : 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 主角脉动白金点
     const pulse = 2.6 + Math.sin(time * 7) * 0.7;
     ctx.fillStyle = '#fff9d6';
     ctx.strokeStyle = '#15100d';

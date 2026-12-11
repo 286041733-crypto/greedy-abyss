@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>贪婪深渊 — 地牢探索</title>
+  <title>贪婪深渊 — 暗黑刷宝撤离地牢</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -35,7 +35,7 @@
       </div>
       <div class="stat-row">
         <span class="stat-icon">🪙</span>
-        <div id="hud-gold-text" class="gold-frame">100</div>
+        <div id="hud-gold-text" class="gold-frame">0 (+150镇)</div>
       </div>
       <div class="stat-row">
         <span class="stat-icon">👁️</span>
@@ -46,10 +46,10 @@
       </div>
     </div>
 
-    <!-- 左上侧拾取/奇遇羊皮纸弹窗 -->
+    <!-- 左上侧拾取/奇遇深褐羊皮纸弹窗 -->
     <div id="loot-toast" class="hidden" data-rarity="gold">
       <div id="toast-stars">★ 1</div>
-      <div id="toast-icon">📜</div>
+      <div id="toast-icon"></div>
       <div id="toast-title">逃脱卷轴</div>
       <div id="toast-sub">非战斗时使用，活着带走宝藏</div>
     </div>
@@ -65,38 +65,181 @@
     <!-- 左下角探索日志 -->
     <div id="hud-log"></div>
 
-    <!-- 底部羊皮纸快捷栏 -->
+    <!-- 底部羊皮纸快捷栏（接入 icons.png 真图标） -->
     <div id="hud-bottom">
-      <button id="btn-hp-pot" class="quick-btn" title="快捷键 1">
+      <button id="btn-hp-pot" class="quick-btn" title="喝生命药水 [1]">
         <span class="q-badge" id="q-hp-count">3</span>
-        <span class="q-icon">🧪</span>
+        <span class="q-sprite" style="background-position:0px -130px;"></span>
         <span>红药 [1]</span>
       </button>
-      <button id="btn-mp-pot" class="quick-btn" title="快捷键 2">
-        <span class="q-badge" id="q-mp-count">1</span>
-        <span class="q-icon">🧴</span>
+      <button id="btn-mp-pot" class="quick-btn" title="喝魔力药水 [2]">
+        <span class="q-badge" id="q-mp-count">2</span>
+        <span class="q-sprite" style="background-position:-52px -130px;"></span>
         <span>蓝药 [2]</span>
       </button>
-      <button id="btn-scroll" class="quick-btn" title="快捷键 3">
-        <span class="q-badge" id="q-scroll-count">1</span>
-        <span class="q-icon">📜</span>
+      <button id="btn-scroll" class="quick-btn" title="使用逃脱卷轴撤离 [3]">
+        <span class="q-badge" id="q-scroll-count">0</span>
+        <span class="q-sprite" style="background-position:-78px -130px;"></span>
         <span>逃脱 [3]</span>
       </button>
       <div class="quick-divider"></div>
-      <div class="quick-btn" style="cursor:default; opacity:0.9;">
+      <button id="btn-open-bag" class="quick-btn highlight" title="打开人物与羊皮纸行囊 [I]">
         <span class="q-badge" id="q-bag-count">0/20</span>
         <span class="q-icon">🎒</span>
-        <span>行囊</span>
+        <span>人物行囊 [I]</span>
+      </button>
+      <div class="controls-tip">WASD / 点击地砖寻路<br/>撞怪开战 · 踢罐寻卷轴</div>
+    </div>
+
+    <!-- ==================== 1. 城镇界面 (TOWN) ==================== -->
+    <div id="town-overlay" class="modal-backdrop">
+      <div class="parchment-window town-window">
+        <div class="win-header">
+          <div>
+            <div class="win-title">🏰 贪婪深渊 · 幽暗营地</div>
+            <div id="town-hero-meta" class="win-sub">Lv.1 · ⚔️ 14 · 🛡️ 5 · ❤️ 120</div>
+          </div>
+          <div class="town-header-right">
+            <div id="town-gold" class="town-gold-pill">🪙 150</div>
+            <button id="btn-town-bag" class="parch-btn">🎒 人物与行囊</button>
+            <button id="btn-export-save" class="parch-btn sm" title="导出存档 JSON">导出</button>
+            <button id="btn-import-save" class="parch-btn sm" title="导入存档 JSON">导入</button>
+            <button id="btn-reset-save" class="parch-btn danger sm" title="清空存档">重置</button>
+            <input id="import-save-input" type="file" accept=".json,application/json" style="display:none" />
+          </div>
+        </div>
+
+        <div id="town-tabs" class="town-tab-bar">
+          <button class="town-tab active" data-tab="enter">🕯️ 进入洞窟</button>
+          <button class="town-tab" data-tab="warehouse">🏛️ 城镇仓库</button>
+          <button class="town-tab" data-tab="blacksmith">🔨 铁匠铺强化</button>
+          <button class="town-tab" data-tab="shop">🧪 杂货店</button>
+        </div>
+
+        <div id="town-toast-bar" class="town-toast-bar hidden"></div>
+        <div id="town-content" class="town-content"></div>
       </div>
-      <button id="btn-next-floor" class="quick-btn" title="测试切层">
-        <span class="q-icon">⬇️</span>
-        <span>下层</span>
-      </button>
-      <button id="btn-regen" class="quick-btn" title="重新随机生成本层">
-        <span class="q-icon">🎲</span>
-        <span>重随</span>
-      </button>
-      <div class="controls-tip">WASD / 方向键<br/>或点击地砖寻路</div>
+    </div>
+
+    <!-- ==================== 2. 羊皮纸人物与行囊面板 (《贪婪洞窟》同款) ==================== -->
+    <div id="inventory-modal" class="modal-backdrop hidden">
+      <div class="parchment-window inv-window">
+        <div class="win-header compact">
+          <div class="win-title">📜 探险者手札与行囊</div>
+          <button id="btn-close-inv" class="parch-btn sm">✕ 关闭 [I]</button>
+        </div>
+
+        <div id="inv-top-stats" class="inv-top-stats"></div>
+        <div class="ornate-divider"><span>◆</span></div>
+
+        <div class="inv-middle">
+          <!-- 左：环绕装备槽 + 纸片人主角 -->
+          <div class="inv-doll-area">
+            <div id="inv-power-star" class="power-star">★ 0</div>
+            <div id="inv-equip-ring" class="equip-ring">
+              <div class="doll-hero-stand"></div>
+              <div class="eq-slot-node pos-helmet" data-slot="helmet" data-rarity="empty"></div>
+              <div class="eq-slot-node pos-weapon" data-slot="weapon" data-rarity="empty"></div>
+              <div class="eq-slot-node pos-armor" data-slot="armor" data-rarity="empty"></div>
+              <div class="eq-slot-node pos-boots" data-slot="boots" data-rarity="empty"></div>
+              <div class="eq-slot-node pos-accessory" data-slot="accessory" data-rarity="empty"></div>
+            </div>
+          </div>
+
+          <!-- 右：内嵌羊皮纸装备详情对比卡 -->
+          <div id="inv-detail-card" class="inv-detail-card"></div>
+        </div>
+
+        <div class="ornate-divider"><span>◆</span></div>
+
+        <!-- 底部罗马数字书签 + 10格背包 -->
+        <div class="inv-bottom">
+          <div id="inv-tabs" class="roman-tabs">
+            <button class="roman-tab active" data-page="0">I</button>
+            <button class="roman-tab" data-page="1">II</button>
+            <span class="bag-hint">双击物品直接穿戴 · 金/暗金带 ★ 可带回城镇</span>
+          </div>
+          <div id="inv-bag-grid" class="inv-bag-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. 回合制战斗面板 (COMBAT) ==================== -->
+    <div id="combat-overlay" class="modal-backdrop dark hidden">
+      <div class="parchment-window combat-window">
+        <div class="combat-top-bar">
+          <span id="combat-turn" class="combat-turn-pill">第 1 回合</span>
+          <div class="combat-mon-header">
+            <span id="combat-monster-name" class="combat-mon-name">腐烂史莱姆</span>
+            <span id="combat-monster-tags" class="combat-mon-tags"></span>
+          </div>
+        </div>
+
+        <!-- 战场对峙舞台 -->
+        <div class="combat-stage">
+          <!-- 左：主角 -->
+          <div class="combat-side">
+            <div id="combat-hero-pops" class="pops-layer"></div>
+            <div id="c-hero-sprite" class="combat-hero-sprite"></div>
+            <div class="combat-bars">
+              <div class="pbar"><div id="c-hero-hp" class="pbar-fill hp" style="width:100%"></div><span id="c-hero-hp-txt">120 / 120</span></div>
+              <div class="pbar"><div id="c-hero-mp" class="pbar-fill mp" style="width:100%"></div><span id="c-hero-mp-txt">50 / 50</span></div>
+              <div id="c-hero-status" class="c-status-line"></div>
+            </div>
+          </div>
+
+          <div class="combat-vs">VS</div>
+
+          <!-- 右：怪物 + 头顶意图预警 -->
+          <div class="combat-side">
+            <div id="combat-intent-box" class="intent-badge"></div>
+            <div id="combat-monster-pops" class="pops-layer"></div>
+            <div id="c-mon-sprite" class="combat-mon-sprite"></div>
+            <div class="combat-bars">
+              <div class="pbar"><div id="c-mon-hp" class="pbar-fill hp" style="width:100%"></div><span id="c-mon-hp-txt">50 / 50</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 战报日志 -->
+        <div id="combat-log-box" class="combat-log-box"></div>
+
+        <!-- 技能与喝药操作区 -->
+        <div class="combat-controls">
+          <div id="combat-skills" class="combat-skills-grid"></div>
+          <div class="combat-potions">
+            <button id="combat-hp-pot" class="parch-btn">🧪 红药 (<span id="c-hp-pot-cnt">3</span>)</button>
+            <button id="combat-mp-pot" class="parch-btn">🧴 蓝药 (<span id="c-mp-pot-cnt">2</span>)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 点金台选装弹窗 ==================== -->
+    <div id="alchemy-modal" class="modal-backdrop hidden">
+      <div class="parchment-window alchemy-window">
+        <div class="win-header compact">
+          <div class="win-title">⚗️ 秘法点金台（仅限使用 1 次）</div>
+          <button id="btn-close-alchemy" class="parch-btn sm">✕ 稍后再来</button>
+        </div>
+        <div class="alchemy-desc">
+          选择任意 <b>1 件精良（蓝）装备</b>，将其永久点化为 <b>稀有（金）装备</b>（可带回城镇，基础属性 +20%，贪婪值 +15%）。
+        </div>
+        <div id="alchemy-list" class="alchemy-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. 撤离 / 死亡结算弹窗 (SETTLEMENT) ==================== -->
+    <div id="settlement-overlay" class="modal-backdrop dark hidden">
+      <div class="parchment-window settle-window">
+        <div id="settle-title" class="settle-title">结算</div>
+        <div id="settle-sub" class="settle-sub"></div>
+        <div class="ornate-divider"><span>◆</span></div>
+        <div id="settle-body" class="settle-body"></div>
+        <div class="settle-footer">
+          <button id="btn-settle-confirm" class="parch-btn primary">返回幽暗营地（城镇）</button>
+        </div>
+      </div>
     </div>
   </div>
 
